@@ -8,11 +8,28 @@ def home(request):
 
 def category_list(request):
     categories = Category.objects.all()
-    return render(request, 'templates/store/category_list.html', {'categories': categories})
+    return render(request, 'store/category_list.html', {'categories': categories})
+
+def category_create(request):
+    if request.method == 'POST':
+        form = CategoryForm(request.POST)
+        if form.is_valid():
+            form.save()
+            return redirect('category_list')
+    else:
+        form = CategoryForm()
+    return render(request, 'store/form.html', {'form': form, 'title': 'Add Category'})
+
+def category_delete(request, pk):
+    category = get_object_or_404(Category, pk=pk)
+    if request.method == 'POST':
+        category.delete()
+        return redirect('category_list')
+    return render(request, 'store/confirm_delete.html', {'item': category, 'type': 'Category'})
 
 def product_list(request):
     products = Product.objects.all()
-    return render(request, 'templates/store/product_list.html', {'products': products})
+    return render(request, 'store/product_list.html', {'products': products})
 
 def product_create(request):
     if request.method == 'POST':
